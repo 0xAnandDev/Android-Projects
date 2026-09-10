@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LAYOUT DEMO"
+            android:textAlignment="center"
+            android:textColor="@color/white"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <!-- Left Column: RadioButtons -->
+            <RadioGroup
+                android:id="@+id/rg_views"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rb_table"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Table view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <RadioButton
+                    android:id="@+id/rb_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Grid view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <RadioButton
+                    android:id="@+id/rb_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Scroll view &amp; Card Layout"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <RadioButton
+                    android:id="@+id/rb_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Recycler view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+            </RadioGroup>
+
+            <!-- Right Column: CheckBoxes -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <CheckBox
+                    android:id="@+id/cb_table"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Table view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <CheckBox
+                    android:id="@+id/cb_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Grid view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <CheckBox
+                    android:id="@+id/cb_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Scroll view &amp; Card Layout"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+
+                <CheckBox
+                    android:id="@+id/cb_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Recycler view"
+                    android:textColor="@color/white"
+                    android:buttonTint="@color/purple_500" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <Spinner
+            android:id="@+id/spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="@color/white" />
+
+        <FrameLayout
+            android:id="@+id/container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
