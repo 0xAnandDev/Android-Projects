@@ -1,0 +1,365 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+
+% ---------- Spacing ----------
+\linespread{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\renewcommand{\arraystretch}{1.5}
+\setlist[itemize]{leftmargin=1.2em, itemsep=2pt, topsep=2pt, parsep=0pt}
+
+% ---------- Headings (unnumbered, numbers typed as in the source) ----------
+\titleformat{\section}{\normalfont\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titleformat{\paragraph}[block]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{10pt}{4pt}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[L]{\textbf{CUTM-SRS-NT14 API Gateway Monitor -Version 0.1}}
+\fancyfoot[R]{\textbf{\thepage}}
+
+% ---------- Table 3 row macro ----------
+\newcommand{\feature}[5]{%
+  \textbf{#1} &
+  \textbf{Feature: }#2\par
+  \textbf{Input: }#3\par
+  \textbf{Process:}
+  \begin{itemize}
+    #4
+  \end{itemize}
+  \textbf{Output: }#5 \\ \hline
+}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries API Gateway Monitor \& Rate Limit Optimizer - NT14}
+\end{center}
+
+\begin{center}
+  {\large\bfseries Software Requirement Specifications}
+\end{center}
+
+% =====================================================
+\section{1.Scope}
+
+The NT14 API Gateway Monitor \& Rate Limit Optimizer is an Android based subject project used to monitor API gateway health, track request logs, identify abnormal traffic and suggest safe rate limit changes. The system consists of a Kotlin Android application and a Kotlin Ktor gateway server that enforces rate limits and streams live request events to the application. The application uses Google Sign-In, local Room storage and Google Sheets synchronization to help platform engineers and service operators view endpoint activity and respond to API abuse.
+
+\subsection{1.1 Identification}
+
+\begin{longtable}{|p{0.35\textwidth}|p{0.55\textwidth}|}
+\hline
+Identification No & CUTM-SRS-NT14-VER-0.1 \\ \hline
+Title & API Gateway Monitor \& Rate Limit Optimizer \\ \hline
+Abbreviation & CUTM-SRS-NT14 \\ \hline
+Version No & 0.1 \\ \hline
+Release No & 0.1 \\ \hline
+\end{longtable}
+
+\subsection{1.2 System Overview}
+
+The system provides a Kotlin Android application for monitoring API endpoints and request traffic. A companion Ktor gateway server applies a Token Bucket and a Sliding Window rate limiter together (a request must pass both) and broadcasts every request result to the application over a WebSocket connection. The application stores the received data locally using Room and syncs endpoints, request logs and rate limit rules with Google Sheets. Detection rules are used to identify API abuse, unusual request spikes and possible DDoS incidents. High risk incidents raise device notifications for the signed-in user, and the application can also receive Firebase Cloud Messaging alerts.
+
+\subsection{1.3 Document Overview}
+
+This document defines the scope, functional requirements, software requirements, system interfaces, security needs and database design of the NT14 system. It is prepared in SRS format for subject project submission and implementation reference.
+
+\subsection{1.4 Software Requirement and Hardware Requirements}
+
+The application is developed using Kotlin, Jetpack Compose, Room, WorkManager, Retrofit 2, OkHttp (WebSocket), Firebase Cloud Messaging, Google Sign-In through Android Credential Manager and Firebase Authentication, Google Sheets API v4, Hilt, DataStore, AndroidX Biometric, Coroutines and Flow. The gateway server is developed using Kotlin and Ktor 2.x. The application targets Android 8.0 (API 26) or higher and is built with compile and target SDK 35. Development can be done on Windows using Android Studio. A minimum i5 processor, 8 GB RAM and 256 GB SSD is recommended. Testing requires an Android device or emulator with internet access; the emulator reaches a gateway running on the development machine through the address 10.0.2.2.
+
+\subsection{1.5 Brief Software Functional Description}
+
+The system allows authorized users to sign in, add or view API endpoints, monitor request logs, manage rate limit rules, view abuse events and receive notifications. Two roles are supported: an Admin, who can change endpoints, rules and gateway settings, and a Viewer, who has read-only access. It also generates daily reports containing traffic summary, suspected abuse and rate limit or blacklist recommendations.
+
+\subsection{1.6 Functional Requirements}
+
+\subsubsection{i. Data Management}
+
+The system manages endpoint details, request logs, rate limit rules, abuse events, fingerprints, DDoS incidents and reports using the Room database. Endpoints, request logs and rate limit rules are additionally synchronized to Google Sheets tabs.
+
+\subsubsection{ii. Monitoring and Analysis}
+
+The system monitors endpoint status, request count, response code, latency and source information. It applies simple detection logic to mark suspicious traffic and high request spikes.
+
+\subsubsection{iii. Alerts and Reports}
+
+The system raises high priority device notifications for important incidents, is able to receive Firebase Cloud Messaging alerts, and provides report screens for service operators to review abuse patterns and rate limit recommendations.
+
+\subsection{1.7 Brief Description of the System}
+
+NT14 works as a monitoring assistant for API gateway operations. The Android app receives live request events from the gateway, caches them locally, synchronizes selected records with Google Sheets and displays dashboards. When the request pattern crosses defined thresholds, the system records an abuse event and alerts the responsible user.
+
+\subsubsection{1.7.1 Configuration}
+
+The system is configured with a Kotlin Android frontend, a Ktor gateway server, Room local database, Google Sheets as a lightweight cloud storage, Firebase Cloud Messaging for alerts and Google Sign-In for authentication. WorkManager is used for scheduled background synchronization and detection every 15 minutes. The gateway host address is configurable by the Admin inside the application. The Google web client ID, spreadsheet ID and Sheets API key are supplied through the local.properties file at build time.
+
+\subsection{1.8 Development Details}
+
+\begin{longtable}{|p{0.1\textwidth}|p{0.35\textwidth}|p{0.45\textwidth}|}
+\hline
+\textbf{s.no} & \textbf{Role} & \textbf{Details} \\ \hline
+\endhead
+1 & Developer-Admin & Centurion University \\ \hline
+2 & User-Client & Platform Engineer / Service Operator \\ \hline
+\end{longtable}
+
+% =====================================================
+\section{3. Requirements}
+
+\subsection{3.1 Required Mode of Operation}
+
+The NT14 system requires authorized login through Google Sign-In; a read-only guest viewer session is also available. When the device supports fingerprint or screen lock, an existing session is protected by a biometric lock at every launch. After login, the user can access dashboard, endpoints, request logs, rate limit rules, abuse events, DDoS incidents and reports. Data can be viewed from local cache and synchronized with Google Sheets whenever network is available.
+
+\subsection{3.2 System Capability Requirements}
+
+\subsubsection{3.2.1 System Software Requirements}
+
+The system runs as an Android application. It uses Jetpack Compose for the user interface, Room for local storage, WorkManager for background jobs, OkHttp for the live gateway connection, Retrofit for API calls, Firebase for notifications and Google Sheets API for cloud synchronization.
+
+\subsubsection{3.2.2 Application Software Requirements}
+
+The application allows users to monitor APIs, manage rate limits, view logs, identify suspicious request patterns and receive alerts. The response should be simple, readable and usable by platform engineers during API monitoring.
+
+\paragraph{3.2.2.1 Requirements Table}
+
+Table 1: Software Requirements
+
+\begin{longtable}{|p{0.3\textwidth}|p{0.6\textwidth}|}
+\hline
+\textbf{ID No} & \textbf{Software Requirements} \\ \hline
+\endhead
+CUTM-SRS-NT14-01 & Icon Selection / App Launch \\ \hline
+CUTM-SRS-NT14-02 & Google Login System \\ \hline
+CUTM-SRS-NT14-03 & Dashboard \\ \hline
+CUTM-SRS-NT14-04 & Endpoint Management \\ \hline
+CUTM-SRS-NT14-05 & Request Log Monitoring \\ \hline
+CUTM-SRS-NT14-06 & Rate Limit Rule Management \\ \hline
+CUTM-SRS-NT14-07 & Abuse Detection \\ \hline
+CUTM-SRS-NT14-08 & DDoS Monitoring \\ \hline
+CUTM-SRS-NT14-09 & Alerts and Reports \\ \hline
+CUTM-SRS-NT14-10 & Exit Application \\ \hline
+\end{longtable}
+
+\paragraph{3.2.2.2 Brief Description of Requirements}
+
+Table 2: Brief Functional Requirements
+
+\begin{longtable}{|p{0.4\textwidth}|p{0.5\textwidth}|}
+\hline
+CUTM-SRS-NT14-01 & Icon Selection / App Launch \\ \hline
+CUTM-SRS-NT14-02 & Google Login System \\ \hline
+CUTM-SRS-NT14-02-01 & Google Account Selection \\ \hline
+CUTM-SRS-NT14-02-02 & Permission Consent \\ \hline
+CUTM-SRS-NT14-02-03 & Login Verification \\ \hline
+CUTM-SRS-NT14-02-04 & Role Assignment (Admin / Viewer) \\ \hline
+CUTM-SRS-NT14-02-05 & Biometric App Lock \\ \hline
+CUTM-SRS-NT14-03 & Dashboard \\ \hline
+CUTM-SRS-NT14-03-01 & Monitoring Summary \\ \hline
+CUTM-SRS-NT14-03-01-01 & Endpoint Status \\ \hline
+CUTM-SRS-NT14-03-01-01-01 & Request Count \\ \hline
+CUTM-SRS-NT14-03-01-01-02 & Error Rate \\ \hline
+CUTM-SRS-NT14-03-01-01-03 & Average Latency \\ \hline
+CUTM-SRS-NT14-03-01-01-04 & Active Incidents \\ \hline
+CUTM-SRS-NT14-04 & Endpoint Management \\ \hline
+CUTM-SRS-NT14-04-01 & Endpoint ID \\ \hline
+CUTM-SRS-NT14-04-02 & Endpoint URL \\ \hline
+CUTM-SRS-NT14-04-03 & HTTP Method \\ \hline
+CUTM-SRS-NT14-04-04 & Endpoint Status \\ \hline
+CUTM-SRS-NT14-05 & Request Log Section \\ \hline
+CUTM-SRS-NT14-05-01 & Log List \\ \hline
+CUTM-SRS-NT14-05-02 & Log Filter \\ \hline
+CUTM-SRS-NT14-06 & Rate Limit Rules \\ \hline
+CUTM-SRS-NT14-06-01 & Add / Update Rule \\ \hline
+CUTM-SRS-NT14-06-02 & Dynamic Optimizer \\ \hline
+CUTM-SRS-NT14-07 & Abuse Detection \\ \hline
+CUTM-SRS-NT14-07-01 & User Fingerprinting \\ \hline
+CUTM-SRS-NT14-07-02 & Blacklist Recommendation \\ \hline
+CUTM-SRS-NT14-08 & DDoS Monitoring \\ \hline
+CUTM-SRS-NT14-08-01 & Adaptive Rate Limit \\ \hline
+CUTM-SRS-NT14-09 & Alerts and Reports \\ \hline
+CUTM-SRS-NT14-09-01 & FCM Notification \\ \hline
+CUTM-SRS-NT14-09-02 & Report Generation \\ \hline
+CUTM-SRS-NT14-10 & Exit Application \\ \hline
+\end{longtable}
+
+\subsubsection{3.2.3 Detailed Description of Requirements}
+
+Table 3: Detailed Functional Requirements
+
+\begin{longtable}{|p{0.29\textwidth}|p{0.61\textwidth}|}
+\hline
+\textbf{ID} & \textbf{Description} \\ \hline
+\endhead
+
+\feature{CUTM-SRS-NT14-01}
+  {Icon Selection / App Launch}
+  {User opens the application icon.}
+  {\item System starts the application and requests notification permission on Android 13 or higher.
+   \item Loads the splash screen.
+   \item Checks network availability.
+   \item Checks whether a valid session exists.
+   \item If no session exists, redirects to the login screen.
+   \item If a session exists and the device supports biometric or screen lock, redirects to the biometric lock; otherwise redirects to the dashboard.}
+  {Login screen, biometric lock or dashboard is displayed.}
+
+\feature{CUTM-SRS-NT14-02}
+  {Google Login System}
+  {User selects Google Sign-In or Continue as Guest Viewer.}
+  {\item System first runs a security check and aborts sign-in if an active network proxy or runtime hooking tool is detected.
+   \item System displays available Google accounts.
+   \item User selects an account and grants permission.
+   \item System validates the account, assigns the Admin or Viewer role and creates a session.
+   \item Guest sign-in creates a session with the Viewer role only.
+   \item If authentication fails, an error message is shown.}
+  {User logs in successfully or sees an error message.}
+
+\feature{CUTM-SRS-NT14-03}
+  {Dashboard}
+  {Authorized user opens dashboard.}
+  {\item Fetches live data from the gateway and shows request count, error rate, latency, rate limit headers and incident count.
+   \item Shows gateway connection status, security status and endpoint health cards.
+   \item Displays recent abuse events and DDoS alerts.
+   \item Admin view additionally allows changing the gateway host, running a traffic burst test, running the rate limit optimizer, creating a test record and inspecting the raw gateway response.
+   \item Viewer view is read-only.
+   \item Allows navigation to other modules through the bottom navigation bar.}
+  {Monitoring summary is displayed.}
+
+\feature{CUTM-SRS-NT14-04}
+  {Endpoint Management}
+  {User selects Endpoint Management.}
+  {\item Displays endpoint list with name, URL, method and status.
+   \item Allows an Admin to add or delete endpoint information after confirmation; the signed-in account is stored as the owner.
+   \item Viewer accounts see the list only.
+   \item Stores data in Room database.
+   \item Synchronizes endpoint data with Google Sheets when online.}
+  {Endpoint details are saved and displayed.}
+
+\feature{CUTM-SRS-NT14-05}
+  {Request Log Monitoring}
+  {User selects Request Logs.}
+  {\item Receives request logs from the gateway WebSocket feed and stores them in the local database.
+   \item Shows endpoint, IP address, user ID, response code and latency.
+   \item Allows filtering by status class (successful, errors, throttled 429) and by slow requests.
+   \item Marks high latency and failed requests.
+   \item Logs are removed only when the user explicitly clears them.}
+  {Request logs are displayed in list format.}
+
+\feature{CUTM-SRS-NT14-06}
+  {Rate Limit Rule Management}
+  {User opens Rate Limit Rules screen.}
+  {\item Displays current rate limit rules with per-minute limit, burst limit and action.
+   \item Allows an Admin to disable a rule after a confirmation dialog; the rule is kept and its action is set to DISABLED.
+   \item Stores rule changes locally and syncs to Google Sheets.
+   \item The Admin dashboard sends traffic statistics of an endpoint to the optimizer, which recommends a new limit that the Admin can apply or dismiss.}
+  {Rate limit rules are updated.}
+
+\feature{CUTM-SRS-NT14-07}
+  {Abuse Detection}
+  {System receives request log data.}
+  {\item Counts requests from same IP in a one minute window.
+   \item Checks the share of failed requests (status 400 or above).
+   \item Calculates a risk score from 0 to 100 (request volume up to 50 points, failure rate up to 40 points).
+   \item Creates an abuse event and a hashed user fingerprint (IP, device and user hashes) if the score is 70 or more.
+   \item Requests rejected by the gateway with HTTP 429 are recorded immediately as high risk abuse events.
+   \item Admin may mark a source IP for blacklisting after confirmation; the recommendation is shown to the operator.}
+  {Suspicious traffic is recorded as an abuse event.}
+
+\feature{CUTM-SRS-NT14-08}
+  {DDoS Monitoring}
+  {System monitors endpoint traffic.}
+  {\item Compares the request rate of the last 30 seconds with the average rate of the previous 5 minutes.
+   \item Detects a sudden spike when the recent rate is more than 3 times the average.
+   \item Detects latency degradation when average latency rises by more than 500 ms.
+   \item Creates incident record when a threshold is crossed.
+   \item Gateway HTTP 429 events also create an active incident for the endpoint.}
+  {DDoS incident is displayed and stored.}
+
+\feature{CUTM-SRS-NT14-09}
+  {Alerts and Reports}
+  {Incident or report action occurs.}
+  {\item Raises a high priority device notification for high risk abuse or DDoS incident; the application can also display Firebase Cloud Messaging alerts.
+   \item Generates a daily report from the last 24 hours of logs.
+   \item Adds summary, impact (request count, error rate, latency, abuse events, incidents) and recommendation.
+   \item Stores the report in Room.}
+  {Notification is sent and report is available.}
+
+\feature{CUTM-SRS-NT14-10}
+  {Exit Application}
+  {User presses back from the main screen or signs out.}
+  {\item System asks for confirmation before exiting.
+   \item Local data is written to the database as it is received, so no pending data is lost.
+   \item Exit closes the screen and keeps the session; Sign Out clears the session and signs out of Google.}
+  {Application exits without data loss.}
+
+\end{longtable}
+
+\subsection{3.3 CSCI (Computer Software Configuration Item)}
+
+The system consists of an Android frontend, a Ktor gateway server, a local Room database, Google Sheets cloud storage, Firebase notification service and internal monitoring logic. These items work together to collect logs, process traffic information and present monitoring results to the user.
+
+\subsection{3.4 CSCI External Interface Requirements}
+
+The application uses Google Sign-In API for authentication, Google Sheets API v4 for storing synchronized data and Firebase Cloud Messaging for alerts. The application connects to the gateway server over HTTP for data requests and over a WebSocket (/ws/events) for the live request log feed, authenticated with an API key. Retrofit is configured for Google API calls.
+
+\subsection{3.5 CSCI Internal Interface Requirements}
+
+Internal interfaces connect Jetpack Compose screens, ViewModels, Repository classes, Room DAO classes, WorkManager jobs and detection modules. Data should flow from source to repository, repository to database, and database to UI through Flow.
+
+\subsection{3.6 CSCI Internal Data Requirements}
+
+The internal data includes endpoint records, request logs, rate limit rules, abuse events, fingerprints, DDoS incidents and reports. Records that are synchronized to Google Sheets include an ID, timestamp and sync status (PENDING or SYNCED) to support offline operation and later synchronization.
+
+\subsection{3.7 Adaptation Requirements}
+
+The system can be adapted to different API projects by changing endpoint details, threshold values, sheet IDs and rate limit rules. The gateway host can be changed by the Admin inside the application. No major change in application structure is required for basic project-level adaptation.
+
+\subsection{3.8 Safety Requirements}
+
+The system handles digital API monitoring data only. It must avoid deleting request logs automatically and must show confirmation before disabling rules, deleting endpoints, blacklisting an address or exiting. Alerts should be clear to prevent wrong operational decisions.
+
+\subsection{3.9 Security and Privacy Requirements}
+
+Only authorized Google accounts should access the application; guest users are limited to the Viewer role. API keys and sheet IDs must not be hardcoded in public repositories and are read from local.properties at build time. Fingerprints store only SHA-256 hashes of IP address, device and user values. Role based access is applied for Admin and Viewer actions. The session is kept in DataStore and the application can be locked with biometrics. Network traffic trusts only system certificate authorities, clear text is allowed only for local development hosts, backups are disabled, and root, proxy, hooking and debugger checks are performed at runtime.
+
+% =====================================================
+\section{4.Database Backend}
+
+\subsection{NT14 API Gateway Monitor Database Schema (Initial Version)}
+
+The Room database manages API endpoint records, request logs, rate limit rules, abuse events, fingerprints, DDoS incidents and reports. The Endpoints table connects with RequestLogs, RateLimits and DDoSIncidents, and RequestLogs are referenced by AbuseEvents. Fingerprints are created from abusive sources and Reports store summarized monitoring results and recommendations. Google Sheets mirrors the Endpoints, RequestLogs and RateLimits tables.
+
+\subsection{4.1 Google Sheets Tabs}
+
+\begin{longtable}{|p{0.16\textwidth}|p{0.44\textwidth}|p{0.26\textwidth}|}
+\hline
+\textbf{Tab Name} & \textbf{Main Fields} & \textbf{Purpose} \\ \hline
+\endhead
+Endpoints & endpointId, name, baseUrl, method, status, ownerEmail & Stores API endpoint information. \\ \hline
+RequestLogs & logId, endpointId, timestamp, sourceIp, userId, statusCode, latencyMs & Stores API request activity. \\ \hline
+RateLimits & ruleId, endpointId, limitPerMin, burstLimit, action, updatedAt & Stores rate limit rules. \\ \hline
+AbuseEvents & eventId, logId, eventType, riskScore, action, createdAt & Stores detected abuse events (Room table; Sheets tab reserved). \\ \hline
+Fingerprints & fingerprintId, userId, ipHash, deviceHash, tokenHash, riskLevel & Stores user fingerprint data (Room table; Sheets tab reserved). \\ \hline
+DDoSIncidents & incidentId, endpointId, startTime, requestSpike, severity, status & Stores suspected DDoS incidents (Room table; Sheets tab reserved). \\ \hline
+Reports & reportId, period, summary, recommendation, generatedAt & Stores generated reports (Room table; Sheets tab reserved). \\ \hline
+\end{longtable}
+
+\end{document}
