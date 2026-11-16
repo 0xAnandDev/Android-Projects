@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Kotlin
+.kotlin/
+
+# Local machine config
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Firebase config (contains project keys). Add your own copy locally.
+app/google-services.json
+google-services.json
+
+# Signing
+*.jks
+*.keystore
