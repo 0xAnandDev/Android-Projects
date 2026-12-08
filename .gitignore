@@ -1,0 +1,12 @@
+# Android Studio / Gradle (applies to every project folder)
+**/build/
+**/.gradle/
+**/.idea/
+**/.kotlin/
+**/.cxx/
+**/captures/
+*.iml
+local.properties
+.DS_Store
+# Firebase configs hold API keys - keep them local
+**/google-services.json
